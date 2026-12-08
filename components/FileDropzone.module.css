@@ -1,7 +1,7 @@
 @layer base {
   .container {
     width: 100%;
-    max-width: 500px;
+    max-width: 100%;
     margin: 0 auto;
   }
 
@@ -12,15 +12,11 @@
     align-items: center;
     justify-content: center;
 
-    padding: var(--spacing-12) var(--spacing-8);
-    border: 2px solid var(--border);
-    border-radius: var(--radius-lg);
+    padding: 2.25rem 1.25rem;
+    border: 1.5px dashed color-mix(in srgb, var(--primary) 42%, var(--border));
+    border-radius: 14px;
 
-    background: linear-gradient(
-      135deg,
-      var(--surface) 0%,
-      color-mix(in srgb, var(--surface), var(--primary) 3%) 100%
-    );
+    background: color-mix(in srgb, var(--primary) 3%, var(--surface));
     color: var(--surface-foreground);
 
     text-align: center;
@@ -104,14 +100,14 @@
 
   .title {
     font-weight: 700;
-    font-size: 1.0625rem;
-    margin-bottom: var(--spacing-3);
+    font-size: 0.95rem;
+    margin-bottom: 6px;
     color: var(--surface-foreground);
     letter-spacing: -0.01em;
   }
 
   .subtitle {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     color: var(--muted-foreground);
     line-height: 1.5;
     margin-top: var(--spacing-2);
