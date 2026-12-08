@@ -21,7 +21,8 @@
       background-color var(--animation-duration-fast) ease,
       border-color var(--animation-duration-fast) ease,
       color var(--animation-duration-fast) ease,
-      box-shadow var(--animation-duration-fast) ease;
+      box-shadow var(--animation-duration-fast) ease,
+      transform var(--animation-duration-fast) ease;
     outline: none;
     border: 1px solid transparent;
     position: relative;
@@ -122,6 +123,8 @@
     border-color: color-mix(in oklch, var(--primary) 88%, black);
     box-shadow: 0 2px 6px -1px rgb(0 0 0 / 0.2);
   }
+
+  .button:active:not(:disabled) { transform: translateY(1px) scale(.99); }
 
   .primary:active {
     background-color: color-mix(in oklch, var(--primary) 80%, black);
