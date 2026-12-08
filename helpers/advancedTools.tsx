@@ -50,13 +50,30 @@ export async function imagesToPdf(files: File[]) {
   if(files.reduce((sum,file)=>sum+file.size,0)>100*1024*1024) throw new Error("Total ukuran gambar melebihi batas 100 MB.");
   const doc=await PDFDocument.create();
   for (const file of files) {
-    validateFile(file,"image"); const bytes=await file.arrayBuffer();
-    const image=file.type==="image/png"?await doc.embedPng(bytes):await doc.embedJpg(bytes);
-    const page=doc.addPage([image.width,image.height]); page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});
+    validateFile(file,"image");
+    try {
+      const bytes=await file.arrayBuffer();
+      let image;
+      if(file.type==="image/png") image=await doc.embedPng(bytes);
+      else if(file.type==="image/jpeg"||file.type==="image/jpg") image=await doc.embedJpg(bytes);
+      else {
+        const bitmap=await createImageBitmap(file);
+        if(bitmap.width*bitmap.height>40_000_000){bitmap.close();throw new Error("Gambar melebihi batas 40 megapiksel.");}
+        const canvas=document.createElement("canvas"); canvas.width=bitmap.width; canvas.height=bitmap.height;
+        const ctx=canvas.getContext("2d"); if(!ctx){bitmap.close();throw new Error("Canvas tidak tersedia pada browser.");}
+        ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0);bitmap.close();
+        const converted=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Gagal mengonversi gambar.")),"image/jpeg",0.92));
+        image=await doc.embedJpg(await converted.arrayBuffer());
+        canvas.width=1;canvas.height=1;
+      }
+      const page=doc.addPage([image.width,image.height]); page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});
+    } catch (error) {
+      if(error instanceof Error && /megapiksel|Canvas|mengonversi/.test(error.message)) throw error;
+      throw new Error(`Tidak dapat membaca gambar "${file.name}". Coba simpan ulang sebagai JPG atau PNG, lalu pilih kembali.`);
+    }
   }
   return pdfBlob(await doc.save());
 }
-
 export async function pdfToImages(file: File, scale=1.5) {
   validateFile(file,"pdf");
   const pdfjs=await import("pdfjs-dist/legacy/build/pdf.mjs");
