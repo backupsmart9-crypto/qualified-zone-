@@ -16,7 +16,7 @@ const labels: Record<string,string> = {
 };
 const accepts: Record<string,string> = {
  "compress-image":"image/*","resize-image":"image/*","convert-image":"image/*","rotate-image":"image/*","crop-image":"image/*",
- "merge-pdf":".pdf,application/pdf","split-pdf":".pdf,application/pdf","rotate-pdf":".pdf,application/pdf","pdf-to-images":".pdf,application/pdf","images-to-pdf":"image/jpeg,image/png","optimize-pdf":".pdf,application/pdf",
+ "merge-pdf":".pdf,application/pdf","split-pdf":".pdf,application/pdf","rotate-pdf":".pdf,application/pdf","pdf-to-images":".pdf,application/pdf","images-to-pdf":"image/*","optimize-pdf":".pdf,application/pdf",
  "create-zip":"*/*","extract-zip":".zip,application/zip","color-picker":"image/*"
 };
 
