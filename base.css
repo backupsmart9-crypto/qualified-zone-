@@ -116,3 +116,17 @@
   --chart-color-4: #b69ae8;
   --chart-color-5: #f07882;
 }
+
+/* Standalone app baseline (the Floot host supplied these resets implicitly). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { min-height: 100%; margin: 0; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+::selection { background: color-mix(in srgb, var(--primary) 22%, transparent); }
