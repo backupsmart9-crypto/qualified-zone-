@@ -54,11 +54,13 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
 
     if (accept) {
       const acceptedTypes = accept.split(',').map(type => type.trim());
-      const invalidFiles = files.filter(file => 
+      const imageExtensions = /\\.(png|jpe?g|webp|gif|bmp|avif|heic|heif|tif?f)$/i;
+      const invalidFiles = files.filter(file =>
         !acceptedTypes.some(type => {
-          if (type.startsWith('.')) {
-            return file.name.toLowerCase().endsWith(type.toLowerCase());
-          }
+          if (type.startsWith('.')) return file.name.toLowerCase().endsWith(type.toLowerCase());
+          if (type === "image/*") return file.type.startsWith("image/") || imageExtensions.test(file.name);
+          if (type === "application/pdf") return file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+          if (type === "*/*") return true;
           return file.type.match(new RegExp(type.replace('*', '.*')));
         })
       );
