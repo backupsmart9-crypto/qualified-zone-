@@ -68,7 +68,9 @@ export async function pdfToImages(file: File, scale=1.5) {
   pdfjs.GlobalWorkerOptions.workerPort=sharedPdfWorker;
   const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
   if(pdf.numPages>40) throw new Error("Maksimal 40 halaman per proses untuk menjaga performa perangkat.");
-  const zip=new JSZip(); let totalPixels=0;
+  let totalPixels=0;
+  const zip=pdf.numPages>1?new JSZip():null;
+  let singlePage:Blob|null=null;
   for(let n=1;n<=pdf.numPages;n++){
     const page=await pdf.getPage(n); const viewport=page.getViewport({scale});
     totalPixels+=viewport.width*viewport.height;
@@ -77,13 +79,12 @@ export async function pdfToImages(file: File, scale=1.5) {
     const ctx=canvas.getContext("2d"); if(!ctx) throw new Error("Canvas tidak tersedia.");
     await page.render({canvas,canvasContext:ctx,viewport}).promise;
     const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Gagal merender halaman PDF.")),"image/png"));
-    zip.file(`page-${String(n).padStart(3,"0")}.png`,blob);
+    if(zip) zip.file(`page-${String(n).padStart(3,"0")}.png`,blob); else singlePage=blob;
     canvas.width=1; canvas.height=1;
   }
-  const bytes=await zip.generateAsync({type:"blob"});
-  return bytes;
+  if(singlePage) return singlePage;
+  return await zip!.generateAsync({type:"blob"});
 }
-
 export async function resavePdf(file: File) {
   validateFile(file,"pdf");
   const doc=await PDFDocument.load(await file.arrayBuffer());
