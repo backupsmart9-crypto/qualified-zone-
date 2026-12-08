@@ -74,7 +74,7 @@ export default function HomePage() {
           <p className={styles.heroCopy}>Semua kebutuhan file dalam satu tempat. Praktis, cepat, dan dirancang untuk menjaga file tetap berada di perangkatmu.</p>
           <div className={styles.heroSearch}>
             <Search size={19} />
-            <input value={query} onChange={(e) => { setQuery(e.target.value); document.getElementById("tools")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} placeholder="Cari tools, misalnya kompres PDF..." aria-label="Cari tools" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") document.getElementById("tools")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} placeholder="Cari tools, misalnya kompres PDF..." aria-label="Cari tools" />
             <Button size="md" onClick={() => document.getElementById("tools")?.scrollIntoView({ behavior: "smooth" })}>Cari <ArrowRight size={15} /></Button>
           </div>
           <div className={styles.heroMeta}><span><ShieldCheck size={15} /> Privasi diutamakan</span><span><Zap size={15} /> Tanpa akun</span><span><Sparkles size={15} /> Tanpa instalasi</span></div>
