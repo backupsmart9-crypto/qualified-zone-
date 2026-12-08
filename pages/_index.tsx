@@ -17,7 +17,7 @@ const tools: Tool[] = [
   { name: "Gabungkan PDF", description: "Satukan beberapa dokumen PDF menjadi satu file.", category: "PDF", icon: Combine, slug: "merge-pdf" },
   { name: "Pisahkan PDF", description: "Ekstrak halaman atau rentang halaman tertentu.", category: "PDF", icon: Scissors, slug: "split-pdf" },
   { name: "Putar Halaman PDF", description: "Putar semua halaman PDF sesuai sudut pilihan.", category: "PDF", icon: RotateCw, slug: "rotate-pdf" },
-  { name: "PDF ke Gambar", description: "Ekspor halaman PDF menjadi PNG dalam arsip ZIP.", category: "PDF", icon: FileOutput, slug: "pdf-to-images" },
+  { name: "PDF ke Gambar", description: "Ekspor PDF satu halaman langsung sebagai PNG; beberapa halaman menjadi ZIP.", category: "PDF", icon: FileOutput, slug: "pdf-to-images" },
   { name: "Gambar ke PDF", description: "Susun beberapa gambar menjadi dokumen PDF.", category: "PDF", icon: FileText, slug: "images-to-pdf" },
   { name: "Simpan Ulang PDF", description: "Tulis ulang struktur PDF tanpa menjanjikan kompresi ukuran.", category: "PDF", icon: FileText, slug: "optimize-pdf" },
   { name: "Buat ZIP", description: "Kemas beberapa file ke dalam satu arsip ZIP.", category: "Arsip", icon: FileArchive, slug: "create-zip" },
