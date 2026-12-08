@@ -5,7 +5,12 @@ export const ZIP_LIMIT = 500 * 1024 * 1024;
 export function validateFile(file: File, kind: "image" | "pdf" | "any") {
   const limit = kind === "image" ? IMAGE_LIMIT : kind === "pdf" ? PDF_LIMIT : ZIP_LIMIT;
   if (file.size > limit) throw new Error(`Ukuran file melewati batas ${Math.round(limit / 1024 / 1024)} MB.`);
-  if (kind === "image" && !file.type.startsWith("image/")) throw new Error("Pilih file gambar yang valid.");
+  if (kind === "image") {
+    const imageExtensions = /\\.(png|jpe?g|webp|gif|bmp|avif|heic|heif|tif?f)$/i;
+    if (!file.type.startsWith("image/") && !imageExtensions.test(file.name)) {
+      throw new Error("Pilih file gambar yang valid (JPG, PNG, WebP, GIF, BMP, AVIF, HEIC, atau TIFF).");
+    }
+  }
   if (kind === "pdf" && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) throw new Error("Pilih dokumen PDF.");
 }
 
@@ -28,6 +33,10 @@ export async function processImage(file: File, options: { width?: number; height
     throw new Error("Gambar memiliki dimensi terlalu besar untuk diproses dengan aman (maksimal 40 megapiksel).");
   }
   const crop = options.crop;
+  if (crop && (!Number.isFinite(crop.x) || !Number.isFinite(crop.y) || !Number.isFinite(crop.width) || !Number.isFinite(crop.height) || crop.x < 0 || crop.y < 0 || crop.width < 1 || crop.height < 1 || crop.x >= bitmap.width || crop.y >= bitmap.height || crop.x + crop.width > bitmap.width || crop.y + crop.height > bitmap.height)) {
+    bitmap.close();
+    throw new Error(`Area potong berada di luar gambar. Dimensi gambar: ${bitmap.width} × ${bitmap.height}px.`);
+  }
   const sx = crop ? Math.max(0, Math.min(bitmap.width - 1, crop.x)) : 0;
   const sy = crop ? Math.max(0, Math.min(bitmap.height - 1, crop.y)) : 0;
   const sw = crop ? Math.max(1, Math.min(bitmap.width - sx, crop.width)) : bitmap.width;
@@ -51,6 +60,7 @@ export async function processImage(file: File, options: { width?: number; height
   bitmap.close();
   const format = options.format || (file.type === "image/png" ? "image/png" : "image/jpeg");
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Gagal membuat gambar hasil.")), format, options.quality ?? 0.82));
+  canvas.width = 1; canvas.height = 1;
   const ext = format.split("/")[1]?.replace("jpeg", "jpg") || "png";
   return { blob, filename: `${file.name.replace(/\.[^.]+$/, "")}-qualified.${ext}`, width: canvas.width, height: canvas.height };
 }
