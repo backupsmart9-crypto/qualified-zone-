@@ -45,7 +45,7 @@ export default function ToolPage() {
     if(tool==="remove-background"){
      const {removeImageBackground}=await import("../helpers/backgroundRemoval");
      const blob=await removeImageBackground(files[0]);
-     const base=files[0].name.replace(/\\.[^.]+$/,"")||"gambar";
+     const base=files[0].name.replace(/\.[^.]+$/,"")||"gambar";
      downloadBlob(blob,`${base}-tanpa-background.png`);
      setSuccess("Background berhasil dihapus. Gambar PNG transparan sudah diunduh.");
     } else {
