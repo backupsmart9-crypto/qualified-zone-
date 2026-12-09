@@ -15,7 +15,7 @@
     "@radix-ui/react-tooltip": "^1.1.8",
     "@tanstack/react-query": "^5.76.1",
     "@imgly/background-removal": "^1.7.0",
-    "onnxruntime-web": "1.21.0-dev.20250206-d981b153d3",
+    "onnxruntime-web": "1.21.0",
     "jsbarcode": "3.12.3",
     "jszip": "3.10.2",
     "lucide-react": "^0.477.0",
