@@ -115,7 +115,7 @@ async function composeOriginalWithMask(original: Blob, mask: Blob): Promise<Blob
 }
 
 export async function removeImageBackground(file: File): Promise<Blob> {
-  const extensionLooksLikeImage = /\\.(png|jpe?g|webp|bmp|avif|gif|heic|heif)$/i.test(file.name);
+  const extensionLooksLikeImage = /\.(png|jpe?g|webp|bmp|avif|gif|heic|heif)$/i.test(file.name);
   if (!file.type.startsWith("image/") && !extensionLooksLikeImage) throw new Error("Pilih file gambar JPG, PNG, atau WebP yang valid.");
   if (file.size > 25 * 1024 * 1024) throw new Error("Ukuran gambar maksimal 25 MB.");
   if (!file.size) throw new Error("File gambar kosong.");
