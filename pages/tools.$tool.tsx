@@ -7,14 +7,14 @@ import { ThemeModeSwitch } from "../components/ThemeModeSwitch";
 import { createPassword, downloadBlob, processImage, validateFile } from "../helpers/fileProcessing";
 import styles from "./tools.$tool.module.css";
 
-const imageTools = ["compress-image","resize-image","convert-image","rotate-image","crop-image"];
+const imageTools = ["compress-image","resize-image","convert-image","rotate-image","crop-image","remove-background"];
 const labels: Record<string,string> = {
- "compress-image":"Kompres Gambar","resize-image":"Ubah Ukuran Gambar","convert-image":"Konversi Gambar","rotate-image":"Putar Gambar","crop-image":"Potong Gambar",
+ "compress-image":"Kompres Gambar","resize-image":"Ubah Ukuran Gambar","convert-image":"Konversi Gambar","rotate-image":"Putar Gambar","crop-image":"Potong Gambar","remove-background":"Hapus Background",
  "merge-pdf":"Gabungkan PDF","split-pdf":"Pisahkan PDF","rotate-pdf":"Putar Halaman PDF","pdf-to-images":"PDF ke Gambar","images-to-pdf":"Gambar ke PDF","optimize-pdf":"Simpan Ulang PDF",
  "create-zip":"Buat ZIP","extract-zip":"Ekstrak ZIP","qr-generator":"QR Code Generator","barcode-generator":"Barcode Generator","password-generator":"Password Generator","color-picker":"Color Picker"
 };
 const accepts: Record<string,string> = {
- "compress-image":"image/*","resize-image":"image/*","convert-image":"image/*","rotate-image":"image/*","crop-image":"image/*",
+ "compress-image":"image/*","resize-image":"image/*","convert-image":"image/*","rotate-image":"image/*","crop-image":"image/*","remove-background":"image/*",
  "merge-pdf":".pdf,application/pdf","split-pdf":".pdf,application/pdf","rotate-pdf":".pdf,application/pdf","pdf-to-images":".pdf,application/pdf","images-to-pdf":"image/*","optimize-pdf":".pdf,application/pdf",
  "create-zip":"*/*","extract-zip":".zip,application/zip","color-picker":"image/*"
 };
@@ -34,7 +34,7 @@ export default function ToolPage() {
  const isImage=imageTools.includes(tool); const title=labels[tool]||({ "word-to-pdf":"Word ke PDF","pdf-to-word":"PDF ke Word","pdf-to-excel":"PDF ke Excel","excel-to-pdf":"Excel ke PDF" } as Record<string,string>)[tool]||"Tools Qualified Zone";
  const maxFiles=["merge-pdf","images-to-pdf","create-zip"].includes(tool)?30:tool==="extract-zip"?1:tool==="split-pdf"||tool==="rotate-pdf"||tool==="pdf-to-images"?1:1;
  const accept=accepts[tool]||(({ "word-to-pdf":".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document","pdf-to-word":".pdf,application/pdf","pdf-to-excel":".pdf,application/pdf","excel-to-pdf":".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } as Record<string,string>)[tool]||"*/*");
- const subtitle=tool==="word-to-pdf"?"DOCX · Maks. 50 MB":tool==="excel-to-pdf"?"XLSX, XLS, CSV · Maks. 50 MB":tool.includes("pdf")?"PDF · Maks. 100 MB":isImage?"Gambar · Maks. 25 MB":"Pilih file";
+ const subtitle=tool==="word-to-pdf"?"DOCX · Maks. 50 MB":tool==="excel-to-pdf"?"XLSX, XLS, CSV · Maks. 50 MB":tool.includes("pdf")?"PDF · Maks. 100 MB":tool==="remove-background"?"JPG, PNG, WebP · Maks. 25 MB":isImage?"Gambar · Maks. 25 MB":"Pilih file";
 
  const selectFiles=(selected:File[])=>{setError("");setSuccess("");setFiles(selected);setExtractedFiles([]);setPalette([]);};
  const run=async()=>{
@@ -42,6 +42,13 @@ export default function ToolPage() {
   try{
    if(isImage){
     if(!files[0])throw new Error("Pilih gambar terlebih dahulu.");
+    if(tool==="remove-background"){
+     const {removeImageBackground}=await import("../helpers/backgroundRemoval");
+     const blob=await removeImageBackground(files[0]);
+     const base=files[0].name.replace(/\\.[^.]+$/,"")||"gambar";
+     downloadBlob(blob,`${base}-tanpa-background.png`);
+     setSuccess("Background berhasil dihapus. Gambar PNG transparan sudah diunduh.");
+    } else {
     const opts:any={};
     if(tool==="resize-image"){opts.width=Number(width);opts.height=Number(height);if(opts.width<1||opts.height<1)throw new Error("Lebar dan tinggi harus lebih dari nol.");}
     if(tool==="compress-image"){opts.quality=Number(quality)/100;opts.format="image/webp";}
@@ -50,6 +57,7 @@ export default function ToolPage() {
     if(tool==="crop-image"){opts.crop={x:Number(cropX),y:Number(cropY),width:Number(cropWidth),height:Number(cropHeight)};}
     const result=await processImage(files[0],opts);downloadBlob(result.blob,result.filename);
     setSuccess(`Selesai · ${result.width} × ${result.height}px · ${(result.blob.size/1024).toFixed(1)} KB. File diunduh.`);
+    }
    } else if(tool==="word-to-pdf"){const {wordToPdf}=await import("../helpers/documentTools");const blob=await wordToPdf(files[0]);downloadBlob(blob,"qualified-word.pdf");setSuccess("Dokumen Word berhasil dikonversi menjadi PDF.");}
    else if(tool==="pdf-to-word"){const {pdfToWord}=await import("../helpers/documentTools");const blob=await pdfToWord(files[0]);downloadBlob(blob,"qualified-document.docx");setSuccess("Teks PDF berhasil diekspor ke Word. Periksa kembali tata letak dokumen.");}
    else if(tool==="pdf-to-excel"){const {pdfToExcel}=await import("../helpers/documentTools");const blob=await pdfToExcel(files[0]);downloadBlob(blob,"qualified-data.xlsx");setSuccess("Teks PDF berhasil disusun ke Excel. Periksa kembali pemisahan kolom dan angka.");}
