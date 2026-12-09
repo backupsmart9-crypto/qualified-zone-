@@ -7,37 +7,74 @@ type DecodedImage = {
   cleanup: () => void;
 };
 
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("FileReader tidak menghasilkan data URL."));
+    reader.onerror = () => reject(reader.error || new Error("Browser gagal membaca byte file."));
+    reader.onabort = () => reject(new Error("Pembacaan file dibatalkan."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => image.naturalWidth && image.naturalHeight
+      ? resolve(image)
+      : reject(new Error("Gambar terbaca tetapi dimensinya kosong."));
+    image.onerror = () => reject(new Error("Decoder gambar browser menolak data gambar."));
+    image.src = src;
+  });
+}
+
 async function decodeImage(file: File): Promise<DecodedImage> {
+  const errors: string[] = [];
   if (typeof createImageBitmap === "function") {
     try {
       const bitmap = await createImageBitmap(file);
-      return { source: bitmap, width: bitmap.width, height: bitmap.height, cleanup: () => bitmap.close() };
+      if (bitmap.width && bitmap.height) {
+        return { source: bitmap, width: bitmap.width, height: bitmap.height, cleanup: () => bitmap.close() };
+      }
+      bitmap.close();
+      errors.push("createImageBitmap menghasilkan dimensi kosong");
     } catch (error) {
-      console.warn("[Qualified Zone] createImageBitmap failed; trying HTMLImageElement:", error);
+      errors.push("createImageBitmap: " + (error instanceof Error ? error.message : String(error)));
     }
   }
-  const objectUrl = URL.createObjectURL(file);
+
+  // Android browsers can fail to decode a blob URL for files selected from
+  // document providers. Reading the bytes into a data URL is a separate path.
   try {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = objectUrl;
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error("Browser tidak dapat mendekode isi file gambar."));
-    });
-    if (!image.naturalWidth || !image.naturalHeight) throw new Error("Dimensi gambar tidak valid.");
-    return { source: image, width: image.naturalWidth, height: image.naturalHeight, cleanup: () => URL.revokeObjectURL(objectUrl) };
+    const dataUrl = await readAsDataUrl(file);
+    const image = await loadImage(dataUrl);
+    return { source: image, width: image.naturalWidth, height: image.naturalHeight, cleanup: () => undefined };
   } catch (error) {
-    URL.revokeObjectURL(objectUrl);
-    throw error;
+    errors.push("FileReader/data URL: " + (error instanceof Error ? error.message : String(error)));
   }
+
+  // Last fallback: make a fresh Blob from the file's bytes and decode it.
+  try {
+    const bytes = await file.arrayBuffer();
+    if (!bytes.byteLength) throw new Error("File tidak berisi byte.");
+    const freshBlob = new Blob([bytes], { type: file.type || "image/jpeg" });
+    const bitmap = await createImageBitmap(freshBlob);
+    return { source: bitmap, width: bitmap.width, height: bitmap.height, cleanup: () => bitmap.close() };
+  } catch (error) {
+    errors.push("Blob baru: " + (error instanceof Error ? error.message : String(error)));
+  }
+
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const signature = Array.from(bytes).map(value => value.toString(16).padStart(2, "0")).join(" ");
+  console.error("[Qualified Zone] All image decoders failed", {
+    name: file.name, type: file.type, size: file.size, signature, errors
+  });
+  throw new Error("Browser tidak dapat mendekode isi file ini. Format terdeteksi: " +
+    (file.type || "tidak diketahui") + ". Detail: " + errors.join(" / "));
 }
 
 async function normalizeImage(file: File): Promise<File> {
-  const decoded = await decodeImage(file).catch(error => {
-    console.error("[Qualified Zone] Image decoding failed:", error, { name: file.name, type: file.type, size: file.size });
-    throw new Error("Browser gagal membaca isi file gambar. Coba unggah ulang file asli.");
-  });
+  const decoded = await decodeImage(file);
   try {
     if (decoded.width * decoded.height > 40_000_000) {
       throw new Error("Resolusi gambar terlalu besar. Gunakan gambar maksimal 40 megapiksel.");
