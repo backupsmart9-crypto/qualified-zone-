@@ -65,6 +65,26 @@ async function normalizeImage(file: File): Promise<Blob> {
   }
 }
 
+async function createSegmentationPreview(original: Blob, maxSide: number): Promise<Blob> {
+  const decoded = await decodeBlob(original);
+  try {
+    const scale = Math.min(1, maxSide / Math.max(decoded.width, decoded.height));
+    const width = Math.max(1, Math.round(decoded.width * scale));
+    const height = Math.max(1, Math.round(decoded.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Browser tidak dapat menyiapkan pratinjau AI.");
+    context.drawImage(decoded.source, 0, 0, width, height);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Pembuatan pratinjau AI gagal.")), "image/png")
+    );
+  } finally {
+    decoded.cleanup();
+  }
+}
+
 function describeUnknownError(error: unknown, depth = 0): string {
   if (depth > 3) return "Detail error tidak tersedia";
   if (error instanceof Error) {
@@ -87,24 +107,16 @@ function describeUnknownError(error: unknown, depth = 0): string {
 async function composeOriginalWithMask(original: Blob, mask: Blob): Promise<Blob> {
   const [sourceImage, maskImage] = await Promise.all([decodeBlob(original), decodeBlob(mask)]);
   try {
-    if (sourceImage.width !== maskImage.width || sourceImage.height !== maskImage.height) throw new Error("Ukuran mask AI tidak sama dengan foto asli.");
     const canvas = document.createElement("canvas");
     canvas.width = sourceImage.width;
     canvas.height = sourceImage.height;
-    const context = canvas.getContext("2d", { willReadFrequently: true });
+    const context = canvas.getContext("2d");
     if (!context) throw new Error("Browser tidak dapat menyiapkan hasil PNG.");
+    // Keep original pixels intact; apply the smaller AI mask as alpha only.
     context.drawImage(sourceImage.source, 0, 0);
-    const originalPixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const maskCanvas = document.createElement("canvas");
-    maskCanvas.width = maskImage.width;
-    maskCanvas.height = maskImage.height;
-    const maskContext = maskCanvas.getContext("2d", { willReadFrequently: true });
-    if (!maskContext) throw new Error("Browser tidak dapat membaca mask AI.");
-    maskContext.drawImage(maskImage.source, 0, 0);
-    const maskPixels = maskContext.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
-    // Preserve every original RGB value; AI contributes only the alpha mask.
-    for (let i = 0; i < originalPixels.data.length; i += 4) originalPixels.data[i + 3] = maskPixels.data[i + 3];
-    context.putImageData(originalPixels, 0, 0);
+    context.globalCompositeOperation = "destination-in";
+    context.drawImage(maskImage.source, 0, 0, canvas.width, canvas.height);
+    context.globalCompositeOperation = "source-over";
     const result = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Ekspor PNG transparan gagal.")), "image/png"));
     if (!result.size) throw new Error("Hasil PNG kosong.");
     return result;
@@ -127,14 +139,9 @@ export async function removeImageBackground(file: File): Promise<Blob> {
     output: { format: "image/png" as const, quality: 1 },
   };
   try {
-    let mask: Blob;
-    try {
-      // Prefer the larger IS-Net model for finer segmentation; fall back on memory-limited phones.
-      mask = await segmentForeground(original, { ...baseConfig, model: "isnet" });
-    } catch (largeModelError) {
-      console.warn("[Qualified Zone] Large model unavailable; falling back to FP16:", largeModelError);
-      mask = await segmentForeground(original, { ...baseConfig, model: "isnet_fp16" });
-    }
+    // Run segmentation on a bounded preview to avoid Android RAM exhaustion.
+    const preview = await createSegmentationPreview(original, 1280);
+    const mask = await segmentForeground(preview, { ...baseConfig, model: "isnet_quint8" });
     if (!(mask instanceof Blob) || !mask.size) throw new Error("Model AI tidak menghasilkan mask.");
     return await composeOriginalWithMask(original, mask);
   } catch (error) {
