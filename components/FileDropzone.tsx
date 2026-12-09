@@ -83,6 +83,21 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
     return files;
   }, [accept, maxFiles, maxSize]);
 
+  // Snapshot file bytes immediately while Android's document-picker permission is active.
+  const snapshotFiles = useCallback(async (files: File[]) => {
+    try {
+      const copies = await Promise.all(files.map(async file => {
+        const bytes = await file.arrayBuffer();
+        if (!bytes.byteLength) throw new Error(`File ${file.name} kosong atau tidak dapat dibaca.`);
+        return new File([bytes], file.name, { type: file.type, lastModified: file.lastModified });
+      }));
+      onFilesSelected?.(copies);
+    } catch (cause) {
+      console.error("[Qualified Zone] File snapshot failed:", cause);
+      setError("File tidak dapat dibaca dari penyimpanan perangkat. Pilih ulang file dari folder Download atau Galeri, lalu coba lagi.");
+    }
+  }, [onFilesSelected]);
+
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -92,19 +107,17 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
     setIsDragging(false);
     
     const files = validateFiles(e.dataTransfer.files);
-    if (files.length > 0 && onFilesSelected) {
-      onFilesSelected(files);
-    }
-  }, [disabled, validateFiles, onFilesSelected]);
+    if (files.length > 0) void snapshotFiles(files);
+  }, [disabled, validateFiles, snapshotFiles]);
 
   const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (disabled) return;
     
     const files = validateFiles(e.target.files);
-    if (files.length > 0 && onFilesSelected) {
-      onFilesSelected(files);
-    }
-  }, [disabled, validateFiles, onFilesSelected]);
+    if (files.length > 0) void snapshotFiles(files);
+    // Clear after selection, not on click, so Android can finish resolving the picker handle.
+    e.currentTarget.value = "";
+  }, [disabled, validateFiles, snapshotFiles]);
 
   const clearError = useCallback(() => {
     setError(null);
@@ -132,7 +145,6 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       >
         <input
           type="file"
-          onClick={(e) => { e.currentTarget.value = ""; }}
           onChange={handleFileInput}
           accept={accept}
           multiple={maxFiles > 1}
