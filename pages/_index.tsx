@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, FileImage, FileText, QrCode, ShieldCheck, Search, Menu, X, Layers, ScanLine, Combine, Scissors, ImagePlus, Zap, CheckCircle2, WandSparkles, Globe2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileImage, FileText, QrCode, ShieldCheck, Search, Menu, X, Layers, ScanLine, Combine, Scissors, ImagePlus, RotateCw, FileOutput, Zap, CheckCircle2, WandSparkles, Globe2 } from "lucide-react";
 import { Button } from "../components/Button";
 import { ThemeModeSwitch } from "../components/ThemeModeSwitch";
 import styles from "./_index.module.css";
