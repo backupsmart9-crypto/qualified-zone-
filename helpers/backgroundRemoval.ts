@@ -1,4 +1,4 @@
-import { removeBackground } from "@imgly/background-removal";
+import { segmentForeground } from "@imgly/background-removal";
 
 type DecodedImage = { source: CanvasImageSource; width: number; height: number; cleanup: () => void };
 
@@ -84,21 +84,59 @@ function describeUnknownError(error: unknown, depth = 0): string {
   return String(error);
 }
 
+async function composeOriginalWithMask(original: Blob, mask: Blob): Promise<Blob> {
+  const [sourceImage, maskImage] = await Promise.all([decodeBlob(original), decodeBlob(mask)]);
+  try {
+    if (sourceImage.width !== maskImage.width || sourceImage.height !== maskImage.height) throw new Error("Ukuran mask AI tidak sama dengan foto asli.");
+    const canvas = document.createElement("canvas");
+    canvas.width = sourceImage.width;
+    canvas.height = sourceImage.height;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("Browser tidak dapat menyiapkan hasil PNG.");
+    context.drawImage(sourceImage.source, 0, 0);
+    const originalPixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const maskCanvas = document.createElement("canvas");
+    maskCanvas.width = maskImage.width;
+    maskCanvas.height = maskImage.height;
+    const maskContext = maskCanvas.getContext("2d", { willReadFrequently: true });
+    if (!maskContext) throw new Error("Browser tidak dapat membaca mask AI.");
+    maskContext.drawImage(maskImage.source, 0, 0);
+    const maskPixels = maskContext.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
+    // Preserve every original RGB value; AI contributes only the alpha mask.
+    for (let i = 0; i < originalPixels.data.length; i += 4) originalPixels.data[i + 3] = maskPixels.data[i + 3];
+    context.putImageData(originalPixels, 0, 0);
+    const result = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Ekspor PNG transparan gagal.")), "image/png"));
+    if (!result.size) throw new Error("Hasil PNG kosong.");
+    return result;
+  } finally {
+    sourceImage.cleanup();
+    maskImage.cleanup();
+  }
+}
+
 export async function removeImageBackground(file: File): Promise<Blob> {
-  const extensionLooksLikeImage = /\.(png|jpe?g|webp|bmp|avif|gif|heic|heif)$/i.test(file.name);
+  const extensionLooksLikeImage = /\\.(png|jpe?g|webp|bmp|avif|gif|heic|heif)$/i.test(file.name);
   if (!file.type.startsWith("image/") && !extensionLooksLikeImage) throw new Error("Pilih file gambar JPG, PNG, atau WebP yang valid.");
   if (file.size > 25 * 1024 * 1024) throw new Error("Ukuran gambar maksimal 25 MB.");
   if (!file.size) throw new Error("File gambar kosong.");
-  // From this point on, IMG.LY receives an independent PNG Blob, not the Android File handle.
-  const normalizedBlob = await normalizeImage(file);
+  const original = await normalizeImage(file);
+  const baseConfig = {
+    device: "cpu" as const,
+    debug: true,
+    progress: (key: string, current: number, total: number) => console.info("[Qualified Zone] AI:", key, current, "/", total),
+    output: { format: "image/png" as const, quality: 1 },
+  };
   try {
-    const result = await removeBackground(normalizedBlob, {
-      model: "isnet_fp16", device: "cpu", debug: true,
-      progress: (key, current, total) => console.info("[Qualified Zone] AI:", key, current, "/", total),
-      output: { format: "image/png", quality: 1 },
-    });
-    if (!(result instanceof Blob) || !result.size) throw new Error("Model tidak menghasilkan gambar.");
-    return result;
+    let mask: Blob;
+    try {
+      // Prefer the larger IS-Net model for finer segmentation; fall back on memory-limited phones.
+      mask = await segmentForeground(original, { ...baseConfig, model: "isnet" });
+    } catch (largeModelError) {
+      console.warn("[Qualified Zone] Large model unavailable; falling back to FP16:", largeModelError);
+      mask = await segmentForeground(original, { ...baseConfig, model: "isnet_fp16" });
+    }
+    if (!(mask instanceof Blob) || !mask.size) throw new Error("Model AI tidak menghasilkan mask.");
+    return await composeOriginalWithMask(original, mask);
   } catch (error) {
     const detail = describeUnknownError(error);
     console.error("[Qualified Zone] Background removal failed:", error);
