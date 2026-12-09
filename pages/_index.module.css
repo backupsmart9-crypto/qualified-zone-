@@ -61,3 +61,34 @@
  .cardFoot{padding-top:10px}
 }
 @media(max-width:390px){.toolGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolCard{min-height:145px}}
+
+
+/* Category-first homepage */
+.heroInner{min-height:0;padding:76px 30px 72px;display:block}
+.heroCopy{max-width:900px;margin:0 auto;text-align:center}
+.heroCopy .eyebrow{justify-content:center}
+.hero h1{font-size:clamp(42px,5.2vw,64px);margin:18px 0 12px}
+.heroCopy>p{max-width:none;font-size:14px}
+.heroCategories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:32px auto 0;max-width:900px}
+.heroCategories button{min-height:76px;padding:15px 17px;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--border);border-radius:13px;background:var(--card);color:var(--foreground);cursor:pointer;transition:border-color .18s,transform .18s,background .18s}
+.heroCategories button:hover{border-color:var(--primary);background:var(--accent);transform:translateY(-2px)}
+.heroCategories button span{font:650 14px var(--font-family-display)}
+.heroCategories button b{margin-left:auto;color:var(--muted-foreground);font:10px var(--font-family-monospace);white-space:nowrap}
+.heroCategories button svg{color:var(--primary);flex:none}
+.showAll{margin-top:20px;padding:11px 17px;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:9px;background:var(--primary);color:var(--primary-foreground);font-size:12px;font-weight:650;cursor:pointer}
+.heroBottom{display:none}
+.toolsSection{padding-top:60px}
+@media(max-width:720px){
+ .heroInner{padding:48px 18px 42px}
+ .heroCopy{text-align:left}
+ .heroCopy .eyebrow{justify-content:flex-start}
+ .hero h1{font-size:clamp(39px,9vw,54px);letter-spacing:-2.4px}
+ .heroCopy>p{font-size:12px}
+ .heroCategories{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:23px}
+ .heroCategories button{min-height:65px;padding:12px;gap:7px}
+ .heroCategories button span{font-size:12px}
+ .heroCategories button b{font-size:9px}
+ .heroCategories button svg{width:14px}
+ .showAll{margin-top:15px}
+ .toolsSection{padding-top:42px}
+}
