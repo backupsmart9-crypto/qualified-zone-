@@ -23,7 +23,7 @@ const tools:Tool[]=[
 const categories=["Semua","Gambar","PDF","Dokumen","Generator"];
 export default function HomePage(){
  const [category,setCategory]=useState("Semua");const [menuOpen,setMenuOpen]=useState(false);
- const filtered=useMemo(()=>tools.filter(t=>(category==="Semua"||t.category===category)),[category,query]);
+ const filtered=useMemo(()=>tools.filter(t=>(category==="Semua"||t.category===category)),[category]);
  const counts=useMemo(()=>categories.slice(1).map(c=>({name:c,count:tools.filter(t=>t.category===c).length})),[]);
  return <main className={styles.page} id="top"><title>Qualified Zone — Semua tools file dalam satu tempat</title><meta name="description" content="Tools file online untuk gambar, PDF, Word, Excel, QR code, dan barcode."/>
  <header className={styles.header}><div className={styles.headerInner}><Link to="/" className={styles.brand}><span className={styles.brandMark}><Layers size={20}/></span><span>qualified<span>zone</span></span></Link><nav className={menuOpen?styles.navOpen:styles.nav}><a href="#tools" onClick={()=>setMenuOpen(false)}>Tools</a></nav><div className={styles.headerActions}><ThemeModeSwitch/><Button size="md" className={styles.headerButton} onClick={()=>document.getElementById("tools")?.scrollIntoView({behavior:"smooth"})}>Mulai sekarang <ArrowRight size={16}/></Button><button className={styles.menuButton} onClick={()=>setMenuOpen(v=>!v)} aria-label={menuOpen?"Tutup menu":"Buka menu"}>{menuOpen?<X/>:<Menu/>}</button></div></div></header>
