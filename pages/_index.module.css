@@ -129,3 +129,14 @@
  .heroBottom{display:flex;padding:12px 18px}
 }
 @media(max-width:390px){.heroVisual{min-height:265px}.quickGrid button b{font-size:10px}}
+
+
+/* Rapikan hierarki teks pada bagian paling atas */
+.heroCopy .eyebrow{font-size:10px;line-height:1.5;letter-spacing:1.35px;gap:9px}
+.hero h1{max-width:620px;line-height:1.08;letter-spacing:-2.8px;text-wrap:balance}
+.windowTitle{gap:14px;align-items:center}
+.windowTitle>div{min-width:0;flex:1}
+.windowTitle small{margin-bottom:9px;font-size:9px;line-height:1.4;letter-spacing:1.15px}
+.windowTitle strong{display:block;max-width:250px;font-size:clamp(21px,2.2vw,25px);line-height:1.24;letter-spacing:-.55px}
+.windowSpark{flex:none}
+@media(max-width:720px){.heroCopy .eyebrow{font-size:9px;letter-spacing:1.15px}.hero h1{max-width:100%;font-size:clamp(40px,9vw,53px);line-height:1.08;letter-spacing:-2.2px}.windowTitle{align-items:flex-start}.windowTitle strong{max-width:220px;font-size:22px;line-height:1.25;letter-spacing:-.4px}}
