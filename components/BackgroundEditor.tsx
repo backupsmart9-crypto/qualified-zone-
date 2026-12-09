@@ -182,7 +182,7 @@ export default function BackgroundEditor({ source, result, onDownload }: Props) 
       <p style={{ margin: "9px 0 0", color: "var(--muted-foreground)", fontSize: 11, lineHeight: 1.6 }}>Sapukan kuas pada bagian yang masih tertinggal untuk menghapusnya. Pilih Pulihkan untuk mengembalikan bagian dari foto asli.</p>
       {error && <p role="alert" style={{ color: "var(--error)", fontSize: 12 }}>{error}</p>}
       <button type="button" onClick={download} disabled={!ready} style={{ width: "100%", minHeight: 46, marginTop: 12, border: 0, borderRadius: 9, background: "var(--primary)", color: "white", fontWeight: 700, opacity: ready ? 1 : .5 }}>Siapkan PNG untuk diunduh</button>
-      {downloadUrl && <a href={downloadUrl} download={`${source.name.replace(/\\.[^.]+$/, "") || "gambar"}-tanpa-background.png`} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 46, marginTop: 9, borderRadius: 9, background: "var(--surface)", border: "1px solid var(--border)", color: "var(--foreground)", fontWeight: 700, textDecoration: "none" }}>Ketuk di sini untuk unduh PNG</a>}
+      {downloadUrl && <a href={downloadUrl} download={`${source.name.split(".").slice(0, -1).join(".") || "gambar"}-tanpa-background.png`} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 46, marginTop: 9, borderRadius: 9, background: "var(--surface)", border: "1px solid var(--border)", color: "var(--foreground)", fontWeight: 700, textDecoration: "none" }}>Ketuk di sini untuk unduh PNG</a>}
     </section>
   );
 }
