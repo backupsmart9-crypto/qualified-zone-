@@ -12,7 +12,11 @@ const tools:Tool[]=[
 {name:"Pisahkan PDF",description:"Ekstrak halaman tertentu dari dokumen PDF.",category:"PDF",icon:Scissors,slug:"split-pdf"},
 {name:"Putar Halaman PDF",description:"Perbaiki orientasi halaman dokumen PDF.",category:"PDF",icon:RotateCw,slug:"rotate-pdf"},
 {name:"PDF ke Gambar",description:"Ekspor halaman PDF menjadi file gambar.",category:"PDF",icon:FileOutput,slug:"pdf-to-images"},
-{name:"Gambar ke PDF",description:"Susun beberapa gambar menjadi satu dokumen.",category:"PDF",icon:FileText,slug:"images-to-pdf"},\n{name:"Word ke PDF",description:"Konversi dokumen Word menjadi file PDF.",category:"Dokumen",icon:FileText,slug:"word-to-pdf"},\n{name:"PDF ke Word",description:"Ekspor teks PDF ke dokumen Word yang dapat diedit.",category:"Dokumen",icon:FileText,slug:"pdf-to-word"},\n{name:"PDF ke Excel",description:"Ambil teks dan susun ke lembar kerja Excel.",category:"Dokumen",icon:FileOutput,slug:"pdf-to-excel"},\n{name:"Excel ke PDF",description:"Ekspor lembar kerja Excel menjadi dokumen PDF.",category:"Dokumen",icon:FileText,slug:"excel-to-pdf"},
+{name:"Gambar ke PDF",description:"Susun beberapa gambar menjadi satu dokumen.",category:"PDF",icon:FileText,slug:"images-to-pdf"},
+{name:"Word ke PDF",description:"Konversi dokumen Word menjadi file PDF.",category:"Dokumen",icon:FileText,slug:"word-to-pdf"},
+{name:"PDF ke Word",description:"Ekspor teks PDF ke dokumen Word yang dapat diedit.",category:"Dokumen",icon:FileText,slug:"pdf-to-word"},
+{name:"PDF ke Excel",description:"Ambil teks dan susun ke lembar kerja Excel.",category:"Dokumen",icon:FileOutput,slug:"pdf-to-excel"},
+{name:"Excel ke PDF",description:"Ekspor lembar kerja Excel menjadi dokumen PDF.",category:"Dokumen",icon:FileText,slug:"excel-to-pdf"},
 {name:"QR Code Generator",description:"Buat QR code dari teks atau tautan.",category:"Generator",icon:QrCode,slug:"qr-generator"},
 {name:"Barcode Generator",description:"Buat barcode untuk berbagai format populer.",category:"Generator",icon:ScanLine,slug:"barcode-generator"},
 ];
