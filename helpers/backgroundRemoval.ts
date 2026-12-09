@@ -107,22 +107,37 @@ function describeUnknownError(error: unknown, depth = 0): string {
 async function composeOriginalWithMask(original: Blob, mask: Blob): Promise<Blob> {
   const [sourceImage, maskImage] = await Promise.all([decodeBlob(original), decodeBlob(mask)]);
   try {
+    const width = sourceImage.width, height = sourceImage.height;
+    const maskCanvas = document.createElement("canvas");
+    maskCanvas.width = width; maskCanvas.height = height;
+    const maskContext = maskCanvas.getContext("2d", { willReadFrequently: true });
+    if (!maskContext) throw new Error("Browser tidak dapat membaca mask AI.");
+    maskContext.drawImage(maskImage.source, 0, 0, width, height);
+    const maskPixels = maskContext.getImageData(0, 0, width, height);
+    const foregroundMask = maskContext.createImageData(width, height);
+    // segmentForeground's alpha is the inverse of foreground opacity.
+    for (let i = 0; i < maskPixels.data.length; i += 4) {
+      foregroundMask.data[i] = 255;
+      foregroundMask.data[i + 1] = 255;
+      foregroundMask.data[i + 2] = 255;
+      foregroundMask.data[i + 3] = 255 - maskPixels.data[i + 3];
+    }
+    maskContext.putImageData(foregroundMask, 0, 0);
     const canvas = document.createElement("canvas");
-    canvas.width = sourceImage.width;
-    canvas.height = sourceImage.height;
+    canvas.width = width; canvas.height = height;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Browser tidak dapat menyiapkan hasil PNG.");
-    // Keep original pixels intact; apply the smaller AI mask as alpha only.
     context.drawImage(sourceImage.source, 0, 0);
     context.globalCompositeOperation = "destination-in";
-    context.drawImage(maskImage.source, 0, 0, canvas.width, canvas.height);
+    context.drawImage(maskCanvas, 0, 0);
     context.globalCompositeOperation = "source-over";
-    const result = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Ekspor PNG transparan gagal.")), "image/png"));
+    const result = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Ekspor PNG transparan gagal.")), "image/png")
+    );
     if (!result.size) throw new Error("Hasil PNG kosong.");
     return result;
   } finally {
-    sourceImage.cleanup();
-    maskImage.cleanup();
+    sourceImage.cleanup(); maskImage.cleanup();
   }
 }
 
