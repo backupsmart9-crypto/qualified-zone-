@@ -6,16 +6,15 @@ import { FileDropzone } from "../components/FileDropzone";
 import { ThemeModeSwitch } from "../components/ThemeModeSwitch";
 import { createPassword, downloadBlob, processImage, validateFile } from "../helpers/fileProcessing";
 import styles from "./tools.$tool.module.css";
-import BackgroundEditor from "../components/BackgroundEditor";
 
-const imageTools = ["compress-image","resize-image","convert-image","rotate-image","crop-image","remove-background"];
+const imageTools = ["compress-image","resize-image","convert-image","rotate-image","crop-image"];
 const labels: Record<string,string> = {
- "compress-image":"Kompres Gambar","resize-image":"Ubah Ukuran Gambar","convert-image":"Konversi Gambar","rotate-image":"Putar Gambar","crop-image":"Potong Gambar","remove-background":"Hapus Background",
+ "compress-image":"Kompres Gambar","resize-image":"Ubah Ukuran Gambar","convert-image":"Konversi Gambar","rotate-image":"Putar Gambar","crop-image":"Potong Gambar",
  "merge-pdf":"Gabungkan PDF","split-pdf":"Pisahkan PDF","rotate-pdf":"Putar Halaman PDF","pdf-to-images":"PDF ke Gambar","images-to-pdf":"Gambar ke PDF","optimize-pdf":"Simpan Ulang PDF",
  "create-zip":"Buat ZIP","extract-zip":"Ekstrak ZIP","qr-generator":"QR Code Generator","barcode-generator":"Barcode Generator","password-generator":"Password Generator","color-picker":"Color Picker"
 };
 const accepts: Record<string,string> = {
- "compress-image":"image/*","resize-image":"image/*","convert-image":"image/*","rotate-image":"image/*","crop-image":"image/*","remove-background":"image/*",
+ "compress-image":"image/*","resize-image":"image/*","convert-image":"image/*","rotate-image":"image/*","crop-image":"image/*",
  "merge-pdf":".pdf,application/pdf","split-pdf":".pdf,application/pdf","rotate-pdf":".pdf,application/pdf","pdf-to-images":".pdf,application/pdf","images-to-pdf":"image/*","optimize-pdf":".pdf,application/pdf",
  "create-zip":"*/*","extract-zip":".zip,application/zip","color-picker":"image/*"
 };
@@ -23,7 +22,6 @@ const accepts: Record<string,string> = {
 export default function ToolPage() {
  const {tool=""}=useParams();
  const [files,setFiles]=useState<File[]>([]);
- const [backgroundResult,setBackgroundResult]=useState<Blob|null>(null);
  const [width,setWidth]=useState("1200"); const [height,setHeight]=useState("1200");
  const [cropX,setCropX]=useState("0"); const [cropY,setCropY]=useState("0"); const [cropWidth,setCropWidth]=useState("500"); const [cropHeight,setCropHeight]=useState("500");
  const [quality,setQuality]=useState("82"); const [format,setFormat]=useState("image/jpeg"); const [rotation,setRotation]=useState("90");
@@ -36,20 +34,13 @@ export default function ToolPage() {
  const isImage=imageTools.includes(tool); const title=labels[tool]||({ "word-to-pdf":"Word ke PDF","pdf-to-word":"PDF ke Word","pdf-to-excel":"PDF ke Excel","excel-to-pdf":"Excel ke PDF" } as Record<string,string>)[tool]||"Tools Qualified Zone";
  const maxFiles=["merge-pdf","images-to-pdf","create-zip"].includes(tool)?30:tool==="extract-zip"?1:tool==="split-pdf"||tool==="rotate-pdf"||tool==="pdf-to-images"?1:1;
  const accept=accepts[tool]||(({ "word-to-pdf":".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document","pdf-to-word":".pdf,application/pdf","pdf-to-excel":".pdf,application/pdf","excel-to-pdf":".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } as Record<string,string>)[tool]||"*/*");
- const subtitle=tool==="word-to-pdf"?"DOCX · Maks. 50 MB":tool==="excel-to-pdf"?"XLSX, XLS, CSV · Maks. 50 MB":tool.includes("pdf")?"PDF · Maks. 100 MB":tool==="remove-background"?"JPG, PNG, WebP · Maks. 25 MB":isImage?"Gambar · Maks. 25 MB":"Pilih file";
+ const subtitle=tool==="word-to-pdf"?"DOCX · Maks. 50 MB":tool==="excel-to-pdf"?"XLSX, XLS, CSV · Maks. 50 MB":tool.includes("pdf")?"PDF · Maks. 100 MB":isImage?"Gambar · Maks. 25 MB":"Pilih file";
 
- const selectFiles=(selected:File[])=>{setError("");setSuccess("");setFiles(selected);setBackgroundResult(null);setExtractedFiles([]);setPalette([]);};
+ const selectFiles=(selected:File[])=>{setError("");setSuccess("");setFiles(selected);setExtractedFiles([]);setPalette([]);};
  const run=async()=>{
-  setBusy(true);setError("");setSuccess("");setGeneratedUrl("");if(tool==="remove-background")setBackgroundResult(null);
-  try{
+  setBusy(true);setError("");setSuccess("");setGeneratedUrl("");  try{
    if(isImage){
     if(!files[0])throw new Error("Pilih gambar terlebih dahulu.");
-    if(tool==="remove-background"){
-     const {removeImageBackground}=await import("../helpers/backgroundRemoval");
-     const blob=await removeImageBackground(files[0]);
-     setBackgroundResult(blob);
-     setSuccess("Background berhasil diproses. Periksa dan sempurnakan hasil sebelum mengunduh.");
-    } else {
     const opts:any={};
     if(tool==="resize-image"){opts.width=Number(width);opts.height=Number(height);if(opts.width<1||opts.height<1)throw new Error("Lebar dan tinggi harus lebih dari nol.");}
     if(tool==="compress-image"){opts.quality=Number(quality)/100;opts.format="image/webp";}
@@ -58,7 +49,6 @@ export default function ToolPage() {
     if(tool==="crop-image"){opts.crop={x:Number(cropX),y:Number(cropY),width:Number(cropWidth),height:Number(cropHeight)};}
     const result=await processImage(files[0],opts);downloadBlob(result.blob,result.filename);
     setSuccess(`Selesai · ${result.width} × ${result.height}px · ${(result.blob.size/1024).toFixed(1)} KB. File diunduh.`);
-    }
    } else if(tool==="word-to-pdf"){const {wordToPdf}=await import("../helpers/documentTools");const blob=await wordToPdf(files[0]);downloadBlob(blob,"qualified-word.pdf");setSuccess("Dokumen Word berhasil dikonversi menjadi PDF.");}
    else if(tool==="pdf-to-word"){const {pdfToWord}=await import("../helpers/documentTools");const blob=await pdfToWord(files[0]);downloadBlob(blob,"qualified-document.docx");setSuccess("Teks PDF berhasil diekspor ke Word. Periksa kembali tata letak dokumen.");}
    else if(tool==="pdf-to-excel"){const {pdfToExcel}=await import("../helpers/documentTools");const blob=await pdfToExcel(files[0]);downloadBlob(blob,"qualified-data.xlsx");setSuccess("Teks PDF berhasil disusun ke Excel. Periksa kembali pemisahan kolom dan angka.");}
@@ -80,7 +70,7 @@ export default function ToolPage() {
  const titleDescription="Pilih file, lalu unduh hasilnya.";
  const documentTools=["word-to-pdf","pdf-to-word","pdf-to-excel","excel-to-pdf"];
  const needsFiles=isImage||tool.includes("pdf")||tool.includes("zip")||tool==="color-picker"||documentTools.includes(tool);
- const retiredTools=["resize-image","rotate-image","crop-image","optimize-pdf","create-zip","extract-zip","password-generator","color-picker"];
+ const retiredTools=["remove-background","resize-image","rotate-image","crop-image","optimize-pdf","create-zip","extract-zip","password-generator","color-picker"];
  if(retiredTools.includes(tool)) return <main className={styles.page}><header className={styles.header}><Link to="/" className={styles.back}><ArrowLeft size={17}/> Kembali ke tools</Link><Link to="/" className={styles.brand}>qualified<span>zone</span></Link><ThemeModeSwitch/></header><section className={styles.content}><div className={styles.eyebrow}>QUALIFIED ZONE / TOOL REMOVED</div><h1>Tool tidak tersedia.</h1><p className={styles.intro}>Fitur ini sudah tidak tersedia di Qualified Zone. Silakan pilih tool lain dari katalog.</p><div className={styles.panel}><Link to="/" className={styles.run} style={{textDecoration:"none"}}><ArrowLeft size={17}/> Kembali ke semua tools</Link></div></section></main>;
  return <main className={styles.page}>
   <title>{`${title} | Qualified Zone`}</title>
@@ -104,7 +94,6 @@ export default function ToolPage() {
    {needsFiles&&<Button className={styles.run} disabled={!files.length||busy} onClick={run}>{busy?<><RefreshCw size={17}/> Memproses...</>:<>Proses & unduh <Download size={17}/></>}</Button>}
    {tool==="extract-zip"&&extractedFiles.length>0&&<div className={styles.extracted}><b>File hasil ekstraksi ({extractedFiles.length})</b>{extractedFiles.map((item,index)=><div className={styles.fileRow} key={item.name+index}><FileText size={16}/><span>{item.name}</span><Button size="sm" variant="outline" onClick={()=>downloadBlob(item.blob,item.name.split("/").pop()||"extracted-file")}>Unduh</Button></div>)}</div>}
     {error&&<div className={styles.error} role="alert">{error}</div>}{success&&<div className={styles.success} role="status">{success}</div>}
-    {tool==="remove-background"&&backgroundResult&&files[0]&&<BackgroundEditor key={files[0].name+files[0].size} source={files[0]} result={backgroundResult} onDownload={blob=>{const base=files[0].name.replace(/\.[^.]+$/,"")||"gambar";downloadBlob(blob,`${base}-tanpa-background.png`);setSuccess("PNG hasil edit berhasil diunduh.");}}/>}
    </div>
    
   </section>
