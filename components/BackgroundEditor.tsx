@@ -19,6 +19,9 @@ export default function BackgroundEditor({ source, result, onDownload }: Props) 
   const [ready, setReady] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
   const [error, setError] = useState("");
+  const [downloadUrl, setDownloadUrl] = useState("");
+
+  useEffect(() => () => { if (downloadUrl) URL.revokeObjectURL(downloadUrl); }, [downloadUrl]);
 
   useEffect(() => {
     let cancelled = false;
@@ -144,9 +147,16 @@ export default function BackgroundEditor({ source, result, onDownload }: Props) 
   const download = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    setError("");
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     canvas.toBlob(blob => {
-      if (blob) onDownload(blob);
-      else setError("Gagal menyiapkan PNG hasil edit.");
+      if (!blob || !blob.size) {
+        setError("Gagal menyiapkan PNG. Coba tekan unduh sekali lagi.");
+        return;
+      }
+      // On Android Chrome, starting a download from the asynchronous toBlob
+      // callback can lose the user gesture. Expose a real anchor for a second tap.
+      setDownloadUrl(URL.createObjectURL(blob));
     }, "image/png");
   };
 
@@ -171,7 +181,8 @@ export default function BackgroundEditor({ source, result, onDownload }: Props) 
       </div>
       <p style={{ margin: "9px 0 0", color: "var(--muted-foreground)", fontSize: 11, lineHeight: 1.6 }}>Sapukan kuas pada bagian yang masih tertinggal untuk menghapusnya. Pilih Pulihkan untuk mengembalikan bagian dari foto asli.</p>
       {error && <p role="alert" style={{ color: "var(--error)", fontSize: 12 }}>{error}</p>}
-      <button type="button" onClick={download} disabled={!ready} style={{ width: "100%", minHeight: 46, marginTop: 12, border: 0, borderRadius: 9, background: "var(--primary)", color: "white", fontWeight: 700, opacity: ready ? 1 : .5 }}>Unduh hasil PNG</button>
+      <button type="button" onClick={download} disabled={!ready} style={{ width: "100%", minHeight: 46, marginTop: 12, border: 0, borderRadius: 9, background: "var(--primary)", color: "white", fontWeight: 700, opacity: ready ? 1 : .5 }}>Siapkan PNG untuk diunduh</button>
+      {downloadUrl && <a href={downloadUrl} download={`${source.name.replace(/\\.[^.]+$/, "") || "gambar"}-tanpa-background.png`} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 46, marginTop: 9, borderRadius: 9, background: "var(--surface)", border: "1px solid var(--border)", color: "var(--foreground)", fontWeight: 700, textDecoration: "none" }}>Ketuk di sini untuk unduh PNG</a>}
     </section>
   );
 }
