@@ -24,15 +24,23 @@ async function pdfText(file: File) {
   for (let n = 1; n <= pdf.numPages; n++) {
     const page = await pdf.getPage(n); const content = await page.getTextContent();
     const items = content.items as Array<{str?:string; transform?:number[]}>;
-    const rows: Array<{y:number;text:string}> = [];
+    const rows: Array<{y:number;items:Array<{x:number;text:string}>}> = [];
     for (const item of items) {
-      if (!item.str) continue;
-      const y = Math.round(item.transform?.[5] ?? 0);
+      if (!item.str?.trim()) continue;
+      const x = item.transform?.[4] ?? 0; const y = Math.round(item.transform?.[5] ?? 0);
       let row = rows.find(r => Math.abs(r.y-y) <= 3);
-      if (!row) { row = {y,text:""}; rows.push(row); }
-      row.text += (row.text ? " " : "") + item.str;
+      if (!row) { row = {y,items:[]}; rows.push(row); }
+      row.items.push({x,text:item.str.trim()});
     }
-    pages.push(rows.sort((a,b)=>b.y-a.y).map(r=>cleanText(r.text)).filter(Boolean).join("\n"));
+    pages.push(rows.sort((a,b)=>b.y-a.y).map(row => {
+      const sorted = row.items.sort((a,b)=>a.x-b.x); let output = ""; let previousEnd = -1;
+      for (const item of sorted) {
+        const gap = previousEnd < 0 ? 0 : item.x-previousEnd;
+        output += (output ? (gap > 22 ? "\t" : " ") : "") + item.text;
+        previousEnd = item.x + Math.max(4,item.text.length*4);
+      }
+      return cleanText(output.replace(/\t/g,"  "));
+    }).filter(Boolean).join("\n"));
   }
   return pages;
 }
@@ -43,7 +51,7 @@ function makePdfFromLines(lines: string[], title: string) {
     let page = doc.addPage([595.28, 841.89]); let y = 800;
     const addLine = (line: string, heading = false) => {
       if (y < 48) { page = doc.addPage([595.28,841.89]); y = 800; }
-      page.drawText(line.slice(0, 130), {x:42,y,size:heading?14:9,font:heading?bold:font,color:rgb(0.12,0.15,0.2),maxWidth:510});
+      page.drawText(line.replace(/[^\x20-\xFF]/g, "?").slice(0, 130), {x:42,y,size:heading?14:9,font:heading?bold:font,color:rgb(0.12,0.15,0.2),maxWidth:510});
       y -= heading ? 25 : 14;
     };
     addLine(title, true); y -= 8;
