@@ -40,7 +40,7 @@ export default function ToolPage() {
 
  const selectFiles=(selected:File[])=>{setError("");setSuccess("");setFiles(selected);setBackgroundResult(null);setExtractedFiles([]);setPalette([]);};
  const run=async()=>{
-  setBusy(true);setError("");setSuccess("");setGeneratedUrl("");
+  setBusy(true);setError("");setSuccess("");setGeneratedUrl("");if(tool==="remove-background")setBackgroundResult(null);
   try{
    if(isImage){
     if(!files[0])throw new Error("Pilih gambar terlebih dahulu.");
