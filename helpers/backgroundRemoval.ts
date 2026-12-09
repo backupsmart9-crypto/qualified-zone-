@@ -52,7 +52,7 @@ export async function removeImageBackground(file: File): Promise<Blob> {
   const normalizedFile = await normalizeImage(file);
   try {
     const result = await removeBackground(normalizedFile, {
-      model: "isnet_quint8",
+      model: "isnet",
       output: { format: "image/png", quality: 1 },
     });
     if (!result || result.size === 0) throw new Error("Hasil gambar kosong. Coba gunakan foto lain.");
