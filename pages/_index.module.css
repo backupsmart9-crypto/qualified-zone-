@@ -29,3 +29,35 @@
 @media(max-width:720px){.header{height:66px}.headerInner{padding:0 17px}.brand{font-size:20px}.brandMark{width:34px;height:34px}.nav{display:none}.navOpen{position:absolute;top:65px;left:0;right:0;padding:22px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:20px;border-bottom:1px solid var(--border);background:var(--card);box-shadow:var(--shadow-md)}.headerButton{display:none}.menuButton{display:grid}.heroInner{min-height:0;padding:58px 18px 40px;grid-template-columns:1fr;gap:10px}.hero h1{font-size:clamp(45px,10vw,60px);letter-spacing:-2.7px}.heroCopy>p{font-size:13px}.searchBox{height:56px;margin-top:23px;padding-left:12px;gap:8px}.searchBox input{font-size:11px}.searchBox button{height:42px;padding:0 12px;font-size:11px}.heroNotes{gap:12px}.heroNotes span{font-size:9px}.heroVisual{min-height:330px;margin-top:5px}.appWindow{width:min(100%,400px)}.windowBody{padding:22px}.floatCard{right:0;bottom:15px}.heroBottom{padding:13px 18px;font-size:8px}.toolsSection{padding:65px 18px 72px}.sectionIntro h2{font-size:31px}.sectionIntro p{font-size:11px}.totalBadge{padding:7px 9px}.totalBadge b{font-size:24px}.categoryStrip{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:24px}.category,.categoryActive{min-height:49px;padding:0 12px;font-size:11px}.categoryStrip button:last-child{grid-column:1/-1}.toolToolbar{display:block;margin:23px 0 15px}.categoryPills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.pill,.pillActive{flex:none}.toolToolbar>span{display:block;text-align:right;margin-top:3px}.toolGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.toolCard{min-height:204px;padding:13px}.toolIcon{width:37px;height:37px}.cardTop{margin-bottom:14px}.toolCard h3{font-size:13px}.toolCard p{font-size:10px}.cardFoot{font-size:8px}.processSection{padding:62px 18px;gap:25px}.processHeading h2{font-size:37px}.steps{grid-template-columns:1fr;gap:17px}.step{display:grid;grid-template-columns:28px 40px 1fr;align-items:center;column-gap:10px;padding:0;border:0}.step>span{grid-column:1;grid-row:1}.stepIcon{grid-column:2;grid-row:1/3;width:38px;height:38px;margin:0}.step h3{grid-column:3;grid-row:1;margin:0 0 3px;font-size:13px}.step p{grid-column:3;grid-row:2;font-size:10px}.privacySection{padding:62px 18px;grid-template-columns:1fr;gap:13px}.privacyMark,.privacyAside{display:none}.privacySection h2{font-size:34px}.privacySection p{font-size:11px}.footer{padding:20px 18px 25px;flex-wrap:wrap}.footer>span{order:3;width:100%}}
 @media(max-width:390px){.hero h1{font-size:43px}.heroVisual{min-height:290px}.windowBody{padding:17px}.windowTitle strong{font-size:22px}.toolGrid{grid-template-columns:1fr}.toolCard{min-height:175px}.sectionIntro{align-items:flex-start}.totalBadge{display:none}}
 @media(prefers-reduced-motion:reduce){.toolCard,.cardArrow{transition:none}.toolCard:hover{transform:none}}
+
+/* Compact visual refresh */
+.heroInner{min-height:430px;padding-top:54px;padding-bottom:48px}
+.heroCopy>p{font-size:14px;margin-top:0}
+.heroNotes{display:none}
+.heroBottom{padding-block:11px}
+.toolsSection{padding-top:62px;padding-bottom:72px}
+.sectionIntro{align-items:center}
+.sectionIntro h2{margin:10px 0 0}
+.toolToolbar{margin-top:22px}
+.toolGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.toolCard{min-height:172px;padding:17px}
+.toolCard h3{font-size:15px;margin-top:5px}
+.toolCard p{display:none}
+.cardTop{margin-bottom:14px}
+.cardFoot{padding-top:13px}
+.processSection,.privacySection{display:none!important}
+@media(max-width:1000px){.toolGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+ .heroInner{padding:42px 18px 28px;gap:0}
+ .heroVisual{min-height:270px;margin-top:0}
+ .windowBody{padding:18px}
+ .windowTitle strong{font-size:23px}
+ .toolsSection{padding-top:45px;padding-bottom:54px}
+ .sectionIntro h2{font-size:29px}
+ .toolGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .toolCard{min-height:148px;padding:13px}
+ .toolCard h3{font-size:13px}
+ .cardTop{margin-bottom:11px}
+ .cardFoot{padding-top:10px}
+}
+@media(max-width:390px){.toolGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolCard{min-height:145px}}
