@@ -9,7 +9,7 @@ export async function removeImageBackground(file: File): Promise<Blob> {
   if (file.size > 25 * 1024 * 1024) throw new Error("Ukuran gambar maksimal 25 MB.");
   try {
     const result = await removeBackground(file, {
-      model: "medium",
+      model: "isnet_quint8",
       output: { format: "image/png", quality: 1 },
     });
     if (!result || result.size === 0) throw new Error("Hasil gambar kosong. Coba gunakan foto lain.");
