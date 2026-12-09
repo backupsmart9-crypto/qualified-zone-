@@ -34,7 +34,7 @@ export default function ToolPage() {
  const isImage=imageTools.includes(tool); const title=labels[tool]||({ "word-to-pdf":"Word ke PDF","pdf-to-word":"PDF ke Word","pdf-to-excel":"PDF ke Excel","excel-to-pdf":"Excel ke PDF" } as Record<string,string>)[tool]||"Tools Qualified Zone";
  const maxFiles=["merge-pdf","images-to-pdf","create-zip"].includes(tool)?30:tool==="extract-zip"?1:tool==="split-pdf"||tool==="rotate-pdf"||tool==="pdf-to-images"?1:1;
  const accept=accepts[tool]||(({ "word-to-pdf":".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document","pdf-to-word":".pdf,application/pdf","pdf-to-excel":".pdf,application/pdf","excel-to-pdf":".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } as Record<string,string>)[tool]||"*/*");
- const subtitle=tool==="word-to-pdf"?"Word .docx · Maksimal 50 MB":tool==="excel-to-pdf"?"Excel .xlsx, .xls, CSV · Maksimal 50 MB":isImage||tool==="color-picker"?"PNG, JPG, WebP · Maksimal 25 MB per file":tool.includes("pdf")?"PDF · Maksimal 100 MB per file":tool==="word-to-pdf"?"Word .docx · Maksimal 50 MB":tool==="excel-to-pdf"?"Excel .xlsx, .xls, CSV · Maksimal 50 MB":tool.includes("zip")?"ZIP / file umum · Maksimal 500 MB total":"Pilih file dari perangkat";
+ const subtitle=tool==="word-to-pdf"?"DOCX · Maks. 50 MB":tool==="excel-to-pdf"?"XLSX, XLS, CSV · Maks. 50 MB":tool.includes("pdf")?"PDF · Maks. 100 MB":isImage?"Gambar · Maks. 25 MB":"Pilih file";
 
  const selectFiles=(selected:File[])=>{setError("");setSuccess("");setFiles(selected);setExtractedFiles([]);setPalette([]);};
  const run=async()=>{
@@ -68,7 +68,7 @@ export default function ToolPage() {
  const generatePassword=()=>{setPassword(createPassword(Math.min(128,Math.max(8,Number(passwordLength)||20)),symbols));setError("");};
  const generateCode=async()=>{try{setError("");const {makeQr,makeBarcode}=await import("../helpers/advancedTools");const url=tool==="qr-generator"?await makeQr(text):null; if(url){setGeneratedUrl(url);return;}const data=makeBarcode(text,barcodeFormat);setGeneratedUrl(data);}catch(e){setError(e instanceof Error?e.message:"Tidak dapat membuat kode.");}};
  const extractPalette=async()=>{try{if(!files[0])throw new Error("Pilih gambar terlebih dahulu.");validateFile(files[0],"image");const bitmap=await createImageBitmap(files[0]);const canvas=document.createElement("canvas");canvas.width=40;canvas.height=40;const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas tidak tersedia.");ctx.drawImage(bitmap,0,0,40,40);bitmap.close();const data=ctx.getImageData(0,0,40,40).data;const counts=new Map<string,number>();for(let i=0;i<data.length;i+=16){const key=[data[i],data[i+1],data[i+2]].map(v=>Math.round(v/32)*32).map(v=>Math.min(255,v)).map(v=>v.toString(16).padStart(2,"0")).join("");counts.set("#"+key,(counts.get("#"+key)||0)+1);}setPalette([...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([c])=>c));}catch(e){setError(e instanceof Error?e.message:"Gagal mengambil palet warna.");}};
- const titleDescription=useMemo(()=>tool==="word-to-pdf"?"Konversi dokumen Word .docx menjadi PDF. Pemrosesan lokal di browser; tata letak kompleks dapat disederhanakan.":tool==="pdf-to-word"?"Ekspor teks PDF menjadi dokumen Word .docx yang dapat diedit. PDF hasil scan memerlukan OCR.":tool==="pdf-to-excel"?"Ekstrak teks PDF ke lembar kerja Excel. Tabel kompleks mungkin perlu dirapikan setelah konversi.":tool==="excel-to-pdf"?"Ekspor isi lembar kerja Excel menjadi PDF. Data dan teks diekspor; tampilan visual kompleks dapat disederhanakan.":isImage?"Atur gambar langsung di browser. File tidak dikirim ke server.":tool==="optimize-pdf"?"Simpan ulang struktur PDF. Ukuran file hasil tidak dijamin lebih kecil.":tool.includes("pdf")?"Kelola dokumen PDF di browser. File tetap berada di perangkatmu.":tool.includes("zip")?"Buat atau ekstrak arsip ZIP secara lokal dengan pemeriksaan jalur file.":tool.includes("generator")?"Buat kode yang dapat diunduh sebagai gambar PNG.":tool==="password-generator"?"Buat kata sandi acak menggunakan Web Crypto di browser.":"Pilih warna atau ambil palet warna dari gambar.",[tool,isImage]);
+ const titleDescription="Pilih file, lalu unduh hasilnya.";
  const documentTools=["word-to-pdf","pdf-to-word","pdf-to-excel","excel-to-pdf"];
  const needsFiles=isImage||tool.includes("pdf")||tool.includes("zip")||tool==="color-picker"||documentTools.includes(tool);
  const retiredTools=["resize-image","rotate-image","crop-image","optimize-pdf","create-zip","extract-zip","password-generator","color-picker"];
@@ -78,7 +78,7 @@ export default function ToolPage() {
   <meta name="description" content={titleDescription}/>
   <header className={styles.header}><Link to="/" className={styles.back}><ArrowLeft size={17}/> Kembali ke tools</Link><Link to="/" className={styles.brand}>qualified<span>zone</span></Link><ThemeModeSwitch/></header>
   <section className={styles.content}>
-   <div className={styles.eyebrow}>QUALIFIED ZONE / {isImage?"IMAGE TOOLS":tool.includes("pdf")?"PDF TOOLS":tool.includes("zip")?"ARCHIVE TOOLS":"UTILITIES"}</div>
+   
    <h1>{title}</h1><p className={styles.intro}>{titleDescription}</p>
    <div className={styles.panel}>
     {needsFiles&&<><FileDropzone accept={accept} maxFiles={maxFiles} maxSize={documentTools.includes(tool)?50*1024*1024:tool.includes("pdf")?100*1024*1024:tool.includes("zip")?500*1024*1024:25*1024*1024} onFilesSelected={selectFiles} title="Pilih atau jatuhkan file di sini" subtitle={subtitle} /><div className={styles.fileList}>{files.map((f,i)=><div className={styles.fileRow} key={f.name+i}><FileImage size={17}/><span>{f.name} · {(f.size/1024/1024).toFixed(2)} MB</span><button onClick={()=>setFiles(old=>old.filter((_,n)=>n!==i))} aria-label="Hapus file"><X size={16}/></button></div>)}</div></>}
@@ -96,7 +96,7 @@ export default function ToolPage() {
    {tool==="extract-zip"&&extractedFiles.length>0&&<div className={styles.extracted}><b>File hasil ekstraksi ({extractedFiles.length})</b>{extractedFiles.map((item,index)=><div className={styles.fileRow} key={item.name+index}><FileText size={16}/><span>{item.name}</span><Button size="sm" variant="outline" onClick={()=>downloadBlob(item.blob,item.name.split("/").pop()||"extracted-file")}>Unduh</Button></div>)}</div>}
     {error&&<div className={styles.error} role="alert">{error}</div>}{success&&<div className={styles.success} role="status">{success}</div>}
    </div>
-   <div className={styles.privacy}><ShieldCheck size={18}/><span><b>Pemrosesan lokal</b> · File diproses di browser, tidak diunggah atau disimpan di server.</span></div>
+   
   </section>
  </main>;
 }
