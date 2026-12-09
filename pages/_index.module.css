@@ -92,3 +92,40 @@
  .showAll{margin-top:15px}
  .toolsSection{padding-top:42px}
 }
+
+
+/* Refined hero: keep the original visual identity, make category tiles functional */
+.heroInner{min-height:480px;padding:58px 30px 48px;display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:38px}
+.heroCopy{max-width:590px;margin:0;text-align:left}
+.heroCopy .eyebrow{justify-content:flex-start}
+.hero h1{font-size:clamp(46px,5vw,64px);margin:20px 0 15px;letter-spacing:-3px}
+.heroCopy>p{max-width:470px;font-size:14px;line-height:1.75}
+.heroActions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:27px}
+.heroActions>button{display:inline-flex;align-items:center;gap:12px;padding:13px 17px;border:0;border-radius:10px;background:var(--primary);color:var(--primary-foreground);font-size:12px;font-weight:650;cursor:pointer;box-shadow:0 8px 20px color-mix(in srgb,var(--primary) 22%,transparent)}
+.heroActions>span{display:flex;align-items:center;gap:7px;color:var(--muted-foreground);font-size:10px}
+.heroActions>span svg{color:var(--success)}
+.heroVisual{min-height:370px}
+.appWindow{width:min(100%,430px)}
+.quickGrid button{min-width:0;min-height:82px;padding:12px;display:grid;grid-template-columns:34px 1fr 14px;grid-template-rows:1fr 1fr;align-items:center;column-gap:9px;text-align:left;border:1px solid var(--border);border-radius:11px;background:var(--background);color:var(--foreground);cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.quickGrid button:hover{border-color:var(--primary);background:var(--accent);transform:translateY(-2px)}
+.quickGrid button .quickIcon{grid-column:1;grid-row:1/3}
+.quickGrid button b{grid-column:2;grid-row:1;align-self:end;font-size:11px}
+.quickGrid button small{grid-column:2;grid-row:2;align-self:start;color:var(--muted-foreground);font-size:9px}
+.quickGrid button>svg{grid-column:3;grid-row:1/3;color:var(--primary)}
+.heroCategories,.showAll{display:none}
+.heroBottom{display:flex}
+@media(max-width:720px){
+ .heroInner{min-height:0;padding:43px 18px 30px;grid-template-columns:1fr;gap:5px}
+ .hero h1{font-size:clamp(42px,9vw,55px);letter-spacing:-2.5px;margin:17px 0 12px}
+ .heroCopy>p{font-size:12px}
+ .heroActions{margin-top:20px;gap:12px}
+ .heroActions>button{padding:12px 14px}
+ .heroVisual{min-height:285px;margin-top:4px}
+ .appWindow{width:min(100%,400px)}
+ .windowBody{padding:18px}
+ .windowTitle strong{font-size:23px}
+ .quickGrid button{min-height:69px;padding:9px}
+ .floatCard{right:0;bottom:9px}
+ .heroBottom{display:flex;padding:12px 18px}
+}
+@media(max-width:390px){.heroVisual{min-height:265px}.quickGrid button b{font-size:10px}}
