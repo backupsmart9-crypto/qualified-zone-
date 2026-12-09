@@ -104,8 +104,6 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
     if (files.length > 0 && onFilesSelected) {
       onFilesSelected(files);
     }
-    // Reset input value to allow selecting the same file again
-    e.target.value = '';
   }, [disabled, validateFiles, onFilesSelected]);
 
   const clearError = useCallback(() => {
@@ -134,6 +132,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       >
         <input
           type="file"
+          onClick={(e) => { e.currentTarget.value = ""; }}
           onChange={handleFileInput}
           accept={accept}
           multiple={maxFiles > 1}
